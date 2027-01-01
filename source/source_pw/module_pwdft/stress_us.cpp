@@ -3,12 +3,11 @@
 
 #include "source_base/libm/libm.h"
 #include "source_base/module_math/math_polyint.h"
-#include "source_base/module_math/math_ylmreal.h"
+#include "source_base/module_math/module_ylm/ylm_batch.h"
 #include "source_base/parallel_reduce.h"
 #include "source_base/timer.h"
 #include "source_pw/module_pwdft/elecstate_pw.h"
 #include "source_io/module_parameter/parameter.h"
-#include "source_pw/module_pwdft/nonlocal_maths.h"
 #include "stress_pw.h"
 
 // computes the part of the crystal stress which is due
@@ -61,7 +60,7 @@ void Stress_PW<FPTYPE, Device>::stress_us(
     for (int ipol = 0; ipol < 3; ipol++)
     {
         double *gcar_ptr = reinterpret_cast<double *>(rho_basis->gcar);
-        hamilt::Nonlocal_maths<FPTYPE, Device>::dylmr2(nlpp.lmaxq * nlpp.lmaxq, npw, gcar_ptr, dylmk0.c, ipol);
+        ModuleBase::YlmReal::grad_sph_harm(nlpp.lmaxq * nlpp.lmaxq, npw, gcar_ptr, dylmk0.c, ipol);
         for (int it = 0; it < ucell.ntype; it++)
         {
             Atom *atom = &ucell.atoms[it];
